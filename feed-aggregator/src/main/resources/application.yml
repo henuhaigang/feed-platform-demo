@@ -1,0 +1,75 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 300
+      min-spare: 30
+    accept-count: 200
+
+spring:
+  application:
+    name: feed-aggregator
+  datasource:
+    url: jdbc:h2:mem:feed;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+
+feed:
+  config:
+    refresh-ms: 10000
+  aggregate:
+    timeout-ms: 700
+  route:
+    min-timeout-ms: 50
+    max-timeout-ms: 5000
+  executor:
+    core-size: 32
+    max-size: 96
+    queue-capacity: 500
+  http:
+    max-total: 300
+    max-per-route: 100
+    connect-timeout-ms: 200
+    read-timeout-ms: 500
+    pool-acquire-timeout-ms: 100
+
+logging:
+  pattern:
+    level: "%5p [traceId:%X{traceId}]"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${FEED_DB_URL}
+    username: ${FEED_DB_USERNAME}
+    password: ${FEED_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${FEED_DB_POOL_MAX:30}
+      minimum-idle: ${FEED_DB_POOL_MIN:5}
+      connection-timeout: 1000
+      validation-timeout: 1000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  sql:
+    init:
+      mode: never
+

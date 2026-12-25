@@ -1,0 +1,32 @@
+version: "3.8"
+services:
+  zookeeper:
+    image: zookeeper:3.8
+    container_name: feed-zookeeper
+    restart: unless-stopped
+    ports:
+      - "2181:2181"
+    environment:
+      ZOO_4LW_COMMANDS_WHITELIST: ruok,srvr,stat
+    healthcheck:
+      test: ["CMD-SHELL", "echo ruok | nc 127.0.0.1 2181 | grep imok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  mysql:
+    image: mysql:8.0
+    container_name: feed-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: change_me_root_password
+      MYSQL_DATABASE: feed_platform
+      MYSQL_USER: feed_app
+      MYSQL_PASSWORD: change_me_app_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - feed-mysql-data:/var/lib/mysql
+      - ./sql/mysql-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+volumes:
+  feed-mysql-data:
